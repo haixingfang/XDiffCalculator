@@ -6,8 +6,8 @@ import math
 import random
 import unittest
 
-from app import DEFAULTS, calculate, ring_segments
-from geometry import detector_geometry, pixel_lab, ray_detector_hit, maximum_two_theta, clip_detector_segment
+from xdiffcalculator.app import DEFAULTS, calculate, ring_segments
+from xdiffcalculator.geometry import detector_geometry, pixel_lab, ray_detector_hit, maximum_two_theta, clip_detector_segment
 
 
 class DetectorTiltTests(unittest.TestCase):

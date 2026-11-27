@@ -5,8 +5,8 @@ import math
 import os
 import tempfile
 import unittest
-from orientations import euler_to_matrix, matrix_to_euler, load_orientations, save_orientations, random_orientations
-from app import DEFAULTS, single_orientation, multiple_orientations, settings_from_disk, calculate
+from xdiffcalculator.orientations import euler_to_matrix, matrix_to_euler, load_orientations, save_orientations, random_orientations
+from xdiffcalculator.app import DEFAULTS, single_orientation, multiple_orientations, settings_from_disk, calculate
 
 
 class EulerTests(unittest.TestCase):

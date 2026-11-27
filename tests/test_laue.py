@@ -8,10 +8,10 @@ import os
 import tempfile
 import threading
 import unittest
-from app import DEFAULTS, calculate, export_laue
-from geometry import detector_geometry, HC_KEV_ANGSTROM, omega_solutions, detector_hit
-from laue import simulate_laue_spots, group_laue_spots, weight_laue_spots
-from spectrum import load_spectrum, evaluate_spectrum, source_spectrum, TUBE_VOLTAGES
+from xdiffcalculator.app import DEFAULTS, calculate, export_laue
+from xdiffcalculator.geometry import detector_geometry, HC_KEV_ANGSTROM, omega_solutions, detector_hit
+from xdiffcalculator.laue import simulate_laue_spots, group_laue_spots, weight_laue_spots
+from xdiffcalculator.spectrum import load_spectrum, evaluate_spectrum, source_spectrum, TUBE_VOLTAGES
 
 IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 

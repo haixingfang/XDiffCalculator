@@ -13,12 +13,13 @@ import threading
 import unittest
 import gemmi
 
-from app import DEFAULTS, calculate, settings_for_disk, settings_from_disk, example_cifs, intensity_color, ring_segments
-from diffraction import cif_blocks, crystal_metadata, space_group_metadata, load_crystal, reflections, powder_lines, simulate_spots, polarization_factor, lorentz_factor
-from geometry import HC_KEV_ANGSTROM, detector_geometry, maximum_two_theta, omega_solutions, detector_hit, matvec
-from orientations import random_orientations, validate_rotation, load_orientations, save_orientations
+import xdiffcalculator
+from xdiffcalculator.app import DEFAULTS, calculate, settings_for_disk, settings_from_disk, example_cifs, intensity_color, ring_segments
+from xdiffcalculator.diffraction import cif_blocks, crystal_metadata, space_group_metadata, load_crystal, reflections, powder_lines, simulate_spots, polarization_factor, lorentz_factor
+from xdiffcalculator.geometry import HC_KEV_ANGSTROM, detector_geometry, maximum_two_theta, omega_solutions, detector_hit, matvec
+from xdiffcalculator.orientations import random_orientations, validate_rotation, load_orientations, save_orientations
 
-BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE = os.path.dirname(os.path.abspath(xdiffcalculator.__file__))
 
 
 class CalculatorTests(unittest.TestCase):

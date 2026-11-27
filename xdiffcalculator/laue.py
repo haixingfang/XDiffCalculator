@@ -4,10 +4,10 @@
 import math
 import os
 from functools import lru_cache
-from diffraction import load_crystal, enumerate_reflections, polarization_factor
-from geometry import HC_KEV_ANGSTROM, matvec, ray_detector_hit
-from orientations import validate_rotation
-from spectrum import evaluate_spectrum
+from .diffraction import load_crystal, enumerate_reflections, polarization_factor
+from .geometry import HC_KEV_ANGSTROM, matvec, ray_detector_hit
+from .orientations import validate_rotation
+from .spectrum import evaluate_spectrum
 
 
 @lru_cache(maxsize=2)

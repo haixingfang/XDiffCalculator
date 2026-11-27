@@ -1,0 +1,47 @@
+{% set name = "xdiffcalculator" %}
+{% set version = "1.0.0" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  # Local build from this checkout. For conda-forge, replace this with the
+  # PyPI sdist URL and its sha256.
+  path: ..
+
+build:
+  noarch: python
+  number: 0
+  entry_points:
+    - xdiffcalculator = xdiffcalculator.app:main
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=77
+  run:
+    - python >=3.9
+    - gemmi >=0.7.5
+    - pillow >=10
+
+test:
+  imports:
+    - xdiffcalculator
+  commands:
+    - pip check
+  requires:
+    - pip
+
+about:
+  home: https://github.com/haixingfang/XDiffCalculator
+  summary: X-ray diffraction and Laue pattern calculator with a Tk GUI
+  license: MIT
+  license_file: LICENSE
+  dev_url: https://github.com/haixingfang/XDiffCalculator
+
+extra:
+  recipe-maintainers:
+    - haixingfang

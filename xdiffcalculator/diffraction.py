@@ -8,8 +8,8 @@ import math
 import re
 import gemmi
 
-from geometry import HC_KEV_ANGSTROM, positive, matvec, maximum_two_theta, omega_solutions, detector_hit
-from orientations import validate_rotation
+from .geometry import HC_KEV_ANGSTROM, positive, matvec, maximum_two_theta, omega_solutions, detector_hit
+from .orientations import validate_rotation
 
 
 def cif_blocks(path):

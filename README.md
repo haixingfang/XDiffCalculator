@@ -1,6 +1,6 @@
 # XDiffCalculator
 
-<img src="assets/logo.png" alt="XDiffCalculator logo: an X-ray beam illuminating a crystal and producing diffraction rings" width="140">
+<img src="xdiffcalculator/assets/logo.png" alt="XDiffCalculator logo: an X-ray beam illuminating a crystal and producing diffraction rings" width="140">
 
 An offline Windows application for simulating X-ray powder diffraction rings and diffraction spots from polycrystals.
 
@@ -50,7 +50,7 @@ Source options:
 - **Cr, Cu:** bundled 40/50 kV reference tube spectra, respecting the generator's supported voltage range.
 - **CSV:** external photon spectral density, for measured tubes or synchrotron beams. Header must be `energy_keV,photon_density`; energies must be positive and strictly increasing; densities finite and nonnegative. Comments beginning with `#` are preserved. Relative densities are allowed, but values must be per keV rather than integrated per bin. Linear interpolation is used, with zero outside the supplied support.
 
-Tube references were generated using **SpekPy 2.5.4**, `casim`, a 12-degree anode angle, 1 mm Be + 1 mm Al filtration, 100 cm on-axis distance and 1 mAs. They contain bremsstrahlung and characteristic lines on 0.05-keV bins. They are reference conditions, not a calibration of your tube. Import CSV for other voltages, filters, take-off angles or sources. The executable needs no SpekPy installation. See [spectrum provenance](spectra/README.md).
+Tube references were generated using **SpekPy 2.5.4**, `casim`, a 12-degree anode angle, 1 mm Be + 1 mm Al filtration, 100 cm on-axis distance and 1 mAs. They contain bremsstrahlung and characteristic lines on 0.05-keV bins. They are reference conditions, not a calibration of your tube. Import CSV for other voltages, filters, take-off angles or sources. The executable needs no SpekPy installation. See [spectrum provenance](xdiffcalculator/spectra/README.md).
 
 **Preview source spectrum** shows current inputs; **Calculate** applies all inputs to the diffraction result. **Uniform** markers show all geometrically permitted harmonic groups, including where a sampled source has zero flux. **Spectral** markers use the approximate weight `S_E(E) * |F|^2 * P`. The default Laue polarization is zero (unpolarized), independently of the monochromatic default. Blank disables the polarization correction.
 
@@ -62,9 +62,9 @@ CSV export saves `_laue.csv` with all contributions and `_laue_settings.json` wi
 
 ## Run on Windows
 
-Download `XDiffCalculator.exe` from the repository's "dist" folder for Windows x64, or build it from source.
+Build the executable from source as described in [Build the standalone executable](#build-the-standalone-executable), or take the release archive from the repository's GitHub Release assets. The result is `dist/XDiffCalculator.exe` with its `_internal` folder; keep the two together.
 
-The file produced at `dist/XDiffCalculator.exe` is a standalone **Windows x64** application. It bundles Python, required libraries, detector presets and the example CIF files present at build time. No Python or Conda installation is required to run it. Browse can load additional CIF files without rebuilding.
+The build at `dist/XDiffCalculator.exe` is a standalone **Windows x64** application. It bundles Python, required libraries, detector presets and the example CIF files present at build time, and needs its `_internal` folder beside it. No Python or Conda installation is required to run it. Browse can load additional CIF files without rebuilding.
 
 The Windows executable has been tested locally; validation on another clean Windows machine remains recommended.
 
@@ -254,7 +254,73 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe app.py
 ```
 
+`requirements.txt` pins the versions used for the executable build; `pip install -e .` reads the same dependencies from `pyproject.toml` and additionally installs the package and its launcher, as described under [Install as a package](#install-as-a-package).
+
 Runtime dependencies are Tkinter, Gemmi 0.7.5 and Pillow 12.0.0. PNG text uses Windows system fonts. No NumPy, SciPy, Matplotlib, Qt, ImageD11 or GPU is required. Python 2.7 is not supported by this application's dependency stack.
+
+## Install as a package
+
+The repository is a standard Python package. `pyproject.toml` declares the `xdiffcalculator` package, its `gemmi` and `Pillow` dependencies, and a windowed launcher that runs `xdiffcalculator.app:main`.
+
+### pip, straight from GitHub
+
+```bash
+pip install git+https://github.com/haixingfang/XDiffCalculator.git
+```
+
+Pin a tagged release instead of tracking the default branch:
+
+```bash
+pip install git+https://github.com/haixingfang/XDiffCalculator.git@v1.0.0
+```
+
+Both commands build from the repository and install the package with its data files, so no checkout is needed afterwards.
+
+### pip, from a clone
+
+```bash
+git clone https://github.com/haixingfang/XDiffCalculator.git
+cd XDiffCalculator
+pip install .
+```
+
+Use `pip install -e .` while editing the source; code changes then take effect without reinstalling.
+
+### Run the installed application
+
+```bash
+xdiffcalculator
+```
+
+That launcher opens the window without a console. It is `xdiffcalculator.exe` inside `.venv\Scripts` on Windows, and `xdiffcalculator` on the PATH on Linux and macOS. `xdiffcalculator --smoke-test report.json` runs the same self-check as `app.py --smoke-test`.
+
+The wheel and sdist bundle `detectors.json`, `assets/`, `examples/` and `spectra/`, so an installed copy needs no repository checkout. `app.py` at the repository root remains a launcher for `python app.py` and for PyInstaller.
+
+### conda, local build
+
+`recipe/meta.yaml` builds from the checkout:
+
+```bash
+conda install -c conda-forge conda-build
+cd XDiffCalculator
+conda build recipe
+conda install --use-local xdiffcalculator
+```
+
+`conda build recipe` writes the package to your conda-bld directory and `conda install --use-local xdiffcalculator` installs it from there. To install the built file in another environment or on another machine, use it directly: `conda install /path/to/xdiffcalculator-1.0.0-*.conda`.
+
+### PyPI and conda-forge
+
+`pip install xdiffcalculator` and `conda install -c conda-forge xdiffcalculator` only work after publication, and the package is not on either index yet. The git and local-build routes above work today. To publish:
+
+```bash
+python -m build
+twine check dist/*
+twine upload dist/*
+grayskull pypi xdiffcalculator
+```
+
+Then open a pull request with the generated recipe against `conda-forge/staged-recipes`.
 
 ## Build the standalone executable
 
@@ -265,9 +331,17 @@ From the repository folder:
 powershell -ExecutionPolicy Bypass -File .\build_windows.ps1
 ```
 
-The script creates/replaces **dist/XDiffCalculator.exe** using PyInstaller's one-file mode. Build from the isolated environment. The executable extracts its bundled runtime into temporary storage at startup; it does not require a companion data folder.
+The script creates **dist/XDiffCalculator.exe** with its `_internal` folder beside it, in PyInstaller's one-folder mode. Nothing is unpacked at startup, so it also starts on machines whose temporary folder is restricted. Copy or archive the two together.
 
-`build/` contains temporary build files. `.venv/` contains the local development environment. Neither is for distribution. The executable belongs in GitHub Release assets; `dist/` is intentionally ignored by Git.
+For a single self-contained file, pass `-OneFile`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build_windows.ps1 -OneFile
+```
+
+One-file mode writes its bundled runtime into `%TEMP%` on every start. It is easier to copy around, but it stops at `Could not create temporary directory` when the temporary folder refuses the hardened directory PyInstaller creates there. A damaged domain trust can cause this while ordinary folder creation still works. Use the default one-folder build in that case.
+
+`build/` holds the temporary files PyInstaller writes and `.venv/` the local development environment; neither is for distribution. Build output belongs in GitHub Release assets, and `build/`, `dist/` and `*.spec` are ignored by Git.
 
 ## Tests
 
@@ -277,6 +351,8 @@ The script creates/replaces **dist/XDiffCalculator.exe** using PyInstaller's one
 .\dist\XDiffCalculator.exe --smoke-test executable_smoke.json
 ```
 
+Each `--smoke-test` run writes a small JSON report next to the executable or checkout. The report files are outputs, not inputs, and `*_smoke.json` is ignored by Git.
+
 Tests cover crystallographic limits, random orientations, diffraction geometry, scan framing, detector tilts, polarization/Lorentz factors and metadata. Tilt tests check axis signs/order, beam-point invariance, pixel/ray round trips, cone intersections, angular coverage and unchanged physical weights for shared reflections.
 
 The smoke test exercises an invisible GUI and checks bundled resources and 300-dpi PNG writing. These checks do not establish experimental calibration. See [VALIDATION.md](VALIDATION.md) for detailed results.
@@ -285,20 +361,23 @@ The smoke test exercises an invisible GUI and checks bundled resources and 300-d
 
 | Path | Purpose |
 | --- | --- |
-| `app.py` | GUI, calculation orchestration and exports |
-| `diffraction.py` | CIF, reflections, structure factors and grain events |
-| `laue.py` | Fixed-omega wavelengths, detector hits, harmonic groups and spectral weights |
-| `spectrum.py` | Lightweight CSV spectrum validation and interpolation |
-| `spectra/` | Bundled tube reference spectra and provenance |
-| `tools/generate_spectra.py` | Optional build-only SpekPy reference generator |
-| `geometry.py` | Detector geometry, rotations and ray intersections |
-| `orientations.py` | Random generation and orientation import/export |
-| `snapshot.py` | High-resolution PNG rendering |
-| `detectors.json` | Presets and source references |
-| `examples/` | Example CIFs and orientation data |
-| `assets/` | Application logo, Windows icon and logo-generation prompt |
-| `docs/images/` | GUI screenshot used in this README |
+| `pyproject.toml` | Package metadata, dependencies and the `xdiffcalculator` entry point |
+| `app.py` | Development launcher so `python app.py` runs from a checkout |
+| `xdiffcalculator/app.py` | GUI, calculation orchestration and exports |
+| `xdiffcalculator/diffraction.py` | CIF, reflections, structure factors and grain events |
+| `xdiffcalculator/laue.py` | Fixed-omega wavelengths, detector hits, harmonic groups and spectral weights |
+| `xdiffcalculator/spectrum.py` | Lightweight CSV spectrum validation and interpolation |
+| `xdiffcalculator/geometry.py` | Detector geometry, rotations and ray intersections |
+| `xdiffcalculator/orientations.py` | Random generation and orientation import/export |
+| `xdiffcalculator/snapshot.py` | High-resolution PNG rendering |
+| `xdiffcalculator/spectra/` | Bundled tube reference spectra and provenance |
+| `xdiffcalculator/detectors.json` | Presets and source references |
+| `xdiffcalculator/examples/` | Example CIFs and orientation data |
+| `xdiffcalculator/assets/` | Application logo, Windows icon and logo-generation prompt |
+| `docs/images/` | GUI screenshots used in this README |
 | `tests/` | Automated calculation tests |
+| `tools/` | SpekPy spectrum generator and GUI/QA capture scripts |
+| `recipe/meta.yaml` | Conda recipe |
 | `build_windows.ps1` | Standalone Windows build |
 
 Example Fe/Al structures are illustrative rather than certified calibrants. Other supplied CIFs are bundled unchanged; discoverability does not guarantee valid structure data.
