@@ -62,7 +62,7 @@ CSV export saves `_laue.csv` with all contributions and `_laue_settings.json` wi
 
 ## Run on Windows
 
-Build the executable from source as described in [Build the standalone executable](#build-the-standalone-executable), or take the release archive from the repository's GitHub Release assets. The result is `dist/XDiffCalculator.exe` with its `_internal` folder; keep the two together.
+Download the ready-to-run Windows build from this repository: take `dist/XDiffCalculator.exe` together with its `dist/_internal` folder, either by cloning the repository or with **Code → Download ZIP**. Keep the two together in the same directory. Alternatively build it from source as described in [Build the standalone executable](#build-the-standalone-executable).
 
 The build at `dist/XDiffCalculator.exe` is a standalone **Windows x64** application. It bundles Python, required libraries, detector presets and the example CIF files present at build time, and needs its `_internal` folder beside it. No Python or Conda installation is required to run it. Browse can load additional CIF files without rebuilding.
 
@@ -341,7 +341,7 @@ powershell -ExecutionPolicy Bypass -File .\build_windows.ps1 -OneFile
 
 One-file mode writes its bundled runtime into `%TEMP%` on every start. It is easier to copy around, but it stops at `Could not create temporary directory` when the temporary folder refuses the hardened directory PyInstaller creates there. A damaged domain trust can cause this while ordinary folder creation still works. Use the default one-folder build in that case.
 
-`build/` holds the temporary files PyInstaller writes and `.venv/` the local development environment; neither is for distribution. Build output belongs in GitHub Release assets, and `build/`, `dist/` and `*.spec` are ignored by Git.
+`build/` holds the temporary files PyInstaller writes and `.venv/` the local development environment; both are ignored by Git. `dist/` holds the committed Windows build so users can download a runnable copy; rebuild it before tagging a release and commit the new `XDiffCalculator.exe` with `_internal` together.
 
 ## Tests
 
@@ -379,6 +379,7 @@ The smoke test exercises an invisible GUI and checks bundled resources and 300-d
 | `tools/` | SpekPy spectrum generator and GUI/QA capture scripts |
 | `recipe/meta.yaml` | Conda recipe |
 | `build_windows.ps1` | Standalone Windows build |
+| `dist/` | Committed prebuilt Windows x64 application: `XDiffCalculator.exe` plus `_internal` |
 
 Example Fe/Al structures are illustrative rather than certified calibrants. Other supplied CIFs are bundled unchanged; discoverability does not guarantee valid structure data.
 

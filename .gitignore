@@ -3,6 +3,5 @@ __pycache__/
 *.pyc
 *.egg-info/
 build/
-dist/
 *.spec
 *_smoke.json
